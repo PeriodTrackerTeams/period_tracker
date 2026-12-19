@@ -5,5 +5,5 @@ class Logitem {
   final String name;
   final Logitemtype type;
 
-  new({required this.id, required this.name, required this.type});
+  Logitem({required this.id, required this.name, required this.type});
 }
