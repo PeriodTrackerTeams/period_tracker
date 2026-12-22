@@ -29,7 +29,7 @@ class StatisticsService {
   }
 
   double? calculateAveragePeriodDuration() {
-    if (!hasEnoughData()) return null;
+    if (!hasEnoughData() || _periods.isEmpty) return null;
 
     final total = _periods.fold<int>(
       0,

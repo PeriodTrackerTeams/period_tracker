@@ -14,8 +14,16 @@ void main() {
     ];
 
     final periods = [
-      PeriodEntry(id: 'p1', startDate: DateTime(2026, 9, 1), endDate: DateTime(2026, 9, 5)),
-      PeriodEntry(id: 'p2', startDate: DateTime(2026, 9, 29), endDate: DateTime(2026, 10, 3)),
+      PeriodEntry(
+        id: 'p1',
+        startDate: DateTime(2026, 9, 1),
+        endDate: DateTime(2026, 9, 5),
+      ),
+      PeriodEntry(
+        id: 'p2',
+        startDate: DateTime(2026, 9, 29),
+        endDate: DateTime(2026, 10, 3),
+      ),
     ];
 
     // 4 correct test cases
@@ -44,12 +52,31 @@ void main() {
       expect(service.calculateAveragePeriodDuration(), 5);
     });
 
+    test(
+      'returns no average period duration when there are no period records',
+      () {
+        final service = StatisticsService(cycles);
+
+        expect(service.calculateAveragePeriodDuration(), isNull);
+      },
+    );
+
     // correct test case 4
     test('calculates symptom and mood frequency', () {
       final service = StatisticsService();
       final logs = [
-        DailyLog(id: 'd1', date: DateTime(2026, 12, 1), symptoms: ['cramps', 'fatigue'], moods: ['calm']),
-        DailyLog(id: 'd2', date: DateTime(2026, 12, 2), symptoms: ['cramps'], moods: ['sad', 'calm']),
+        DailyLog(
+          id: 'd1',
+          date: DateTime(2026, 12, 1),
+          symptoms: ['cramps', 'fatigue'],
+          moods: ['calm'],
+        ),
+        DailyLog(
+          id: 'd2',
+          date: DateTime(2026, 12, 2),
+          symptoms: ['cramps'],
+          moods: ['sad', 'calm'],
+        ),
       ];
 
       expect(service.symptomFrequency(logs), {'cramps': 2, 'fatigue': 1});
