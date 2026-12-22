@@ -59,7 +59,7 @@ class DailyLogService {
     return result;
   }
 
-  List<DailyLog> getLogsForCycle(String cycleId) {
+  List<DailyLog> getLogsForCycle(String cycleId) { 
     return getAllLogs().where((log) => log.cycleId == cycleId).toList();
   }
 
