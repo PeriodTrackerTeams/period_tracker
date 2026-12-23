@@ -2,112 +2,133 @@ import 'package:flutter/material.dart';
 
 import '../../model/periodEntry.dart';
 import '../../service/period_tracker_service.dart';
-import 'widget/AppBarTitle.dart';
 import 'widget/AppBackButton.dart';
-import 'widget/CustomButton.dart';
-import 'widget/WarningMessageWidget.dart';
 
 class ManagePeriodScreen extends StatefulWidget {
   const ManagePeriodScreen({
     super.key,
     required this.periodService,
     this.period,
+    this.initialDate,
   });
+
   final PeriodService periodService;
   final PeriodEntry? period;
+  final DateTime? initialDate;
 
   @override
   State<ManagePeriodScreen> createState() => _ManagePeriodScreenState();
 }
 
 class _ManagePeriodScreenState extends State<ManagePeriodScreen> {
-  late DateTime _start;
-  late DateTime _end;
-  String? _warning;
+  DateTime? startDate;
+  DateTime? endDate;
+  String? message;
 
   @override
   void initState() {
     super.initState();
-    _start = widget.period?.startDate ?? DateTime.now();
-    _end = widget.period?.endDate ?? DateTime.now();
+    startDate =
+        widget.period?.startDate ??
+        widget.initialDate ??
+        DateUtils.dateOnly(DateTime.now());
+    endDate =
+        widget.period?.endDate ??
+        widget.initialDate ??
+        DateUtils.dateOnly(DateTime.now());
   }
 
-  Future<void> _pickDate(bool start) async {
-    final chosen = await showDatePicker(
+  Future<void> chooseDate(bool isStart) async {
+    final selected = await showDatePicker(
       context: context,
-      initialDate: start ? _start : _end,
+      initialDate: isStart ? startDate! : endDate!,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (chosen != null) {
+
+    if (selected != null) {
       setState(() {
-        if (start) {
-          _start = chosen;
-          if (_end.isBefore(_start)) _end = chosen;
+        if (isStart) {
+          startDate = selected;
+          if (endDate!.isBefore(startDate!)) endDate = selected;
         } else {
-          _end = chosen;
+          endDate = selected;
         }
       });
     }
   }
 
-  void _save() {
-    final error = widget.period == null
-        ? widget.periodService.addPeriod(_start, _end)
-        : widget.periodService.editPeriod(widget.period!.id, _start, _end);
-    if (error != null) {
-      setState(() => _warning = error);
-      return;
+  void savePeriod() {
+    String? error;
+
+    if (widget.period == null) {
+      error = widget.periodService.addPeriod(startDate!, endDate!);
+    } else {
+      error = widget.periodService.editPeriod(
+        widget.period!.id,
+        startDate!,
+        endDate!,
+      );
     }
-    Navigator.pop(
-      context,
-      widget.periodService.isUnusualDuration(_start, _end),
-    );
+
+    if (error != null) {
+      setState(() {
+        message = error;
+      });
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: const AppBackButton(),
-      title: AppBarTitle(
-        title: widget.period == null ? 'Add Period' : 'Edit Period',
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(widget.period == null ? 'Add Period' : 'Edit Period'),
+        backgroundColor: const Color(0xFFFFB6C1),
       ),
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Text('Start date', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => _pickDate(true),
-          icon: const Icon(Icons.calendar_today),
-          label: Text(
-            MaterialLocalizations.of(context).formatMediumDate(_start),
-          ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            const Text('Start date'),
+            ElevatedButton(
+              onPressed: () => chooseDate(true),
+              child: Text(
+                '${startDate!.day}/${startDate!.month}/${startDate!.year}',
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text('End date'),
+            ElevatedButton(
+              onPressed: () => chooseDate(false),
+              child: Text('${endDate!.day}/${endDate!.month}/${endDate!.year}'),
+            ),
+            if (message != null)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  message!,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFD6336C),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: savePeriod,
+              child: const Text('Save'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        Text('End date', style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => _pickDate(false),
-          icon: const Icon(Icons.calendar_today),
-          label: Text(MaterialLocalizations.of(context).formatMediumDate(_end)),
-        ),
-        if (_warning != null) ...[
-          const SizedBox(height: 16),
-          WarningMessageWidget(message: _warning!),
-        ],
-        const SizedBox(height: 24),
-        CustomButton(
-          label: 'Save period',
-          icon: Icons.save_outlined,
-          onPressed: _save,
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

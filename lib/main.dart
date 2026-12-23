@@ -12,10 +12,6 @@ class PeriodTrackerApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Period Tracker',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB86B83)),
-      useMaterial3: true,
-    ),
     home: MainScreen(),
   );
 }

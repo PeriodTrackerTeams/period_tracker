@@ -1,69 +1,177 @@
-
 import 'package:flutter/material.dart';
-import '../../model/dailyLog.dart';
+
 import '../../service/dailyLog_service.dart';
-import 'widget/AppBarTitle.dart';
-import 'widget/CustomButton.dart';
-import 'widget/WarningMessageWidget.dart';
 
 class DailyLogScreen extends StatefulWidget {
   const DailyLogScreen({super.key, required this.dailyLogService});
   final DailyLogService dailyLogService;
+
   @override
   State<DailyLogScreen> createState() => _DailyLogScreenState();
 }
 
 class _DailyLogScreenState extends State<DailyLogScreen> {
-  DateTime _date = DateTime.now();
-  final Set<String> _symptoms = {};
-  final Set<String> _moods = {};
-  String? _warning;
-  final List<String> _symptomOptions = const ['Cramps', 'Headache', 'Bloating', 'Fatigue', 'Acne', 'Back pain'];
-  final List<String> _moodOptions = const ['Happy', 'Calm', 'Sad', 'Anxious', 'Irritated', 'Tired'];
+  DateTime selectedDate =
+      DateTime.now(); // Initialize selectedDate to the current date
+  List<String> symptoms =
+      []; // Initialize symptoms list to store selected symptoms
+  List<String> moods = []; // Initialize moods list to store selected moods
+  String?
+  message; // Initialize message to display feedback after saving the log
+
+  final List<String> symptomChoices = [
+    'Cramps',
+    'Headache',
+    'Bloating',
+    'Fatigue',
+    'Acne',
+    'Back pain',
+  ];
+  final List<String> moodChoices = [
+    'Happy',
+    'Calm',
+    'Sad',
+    'Anxious',
+    'Irritated',
+    'Tired',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _loadDateLog();
+    loadLog();
   }
 
-  void _loadDateLog() {
-    final log = widget.dailyLogService.getLog(_date);
-    _symptoms..clear()..addAll(log?.symptoms ?? []);
-    _moods..clear()..addAll(log?.moods ?? []);
+  void loadLog() {
+    final log = widget.dailyLogService.getLog(
+      selectedDate,
+    ); // Fetch the daily log for the selected date from dailyLog_service.dart
+    symptoms = log == null ? [] : List<String>.from(log.symptoms); // If log is null, initialize symptoms to an empty list; otherwise, copy the symptoms from the log
+    moods = log == null ? [] : List<String>.from(log.moods); // If log is null, initialize moods to an empty list; otherwise, copy the moods from the log
   }
 
-  Future<void> _pickDate() async {
-    final date = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime.now());
-    if (date != null) setState(() { _date = date; _warning = null; _loadDateLog(); });
+  void chooseDate() {
+    showDatePicker( // Show a date picker dialog to select a date for the daily log
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    ).then((date) { // After the user selects a date, update the selectedDate and reload the log for that date
+      if (date != null) {
+        setState(() {
+          selectedDate = date;
+          message = null;
+          loadLog();
+        });
+      }
+    });
   }
 
-  void _save() {
-    final error = widget.dailyLogService.saveLog(_date, symptoms: _symptoms.toList(), moods: _moods.toList());
-    if (error != null) { setState(() => _warning = error); return; }
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Daily log saved')));
+  void saveLog() {
+    // Save the daily log for the selected date using dailyLog_service.dart
+    final error = widget.dailyLogService.saveLog(
+      selectedDate,
+      symptoms: symptoms,
+      moods: moods,
+    );
+
+    if (error != null) {
+      //If error is not null, display the error message; otherwise, display a success message
+      setState(() {
+        message = error;
+      });
+    } else {
+      setState(() {
+        message = 'Daily log saved.';
+      });
+    }
   }
 
-  Widget _options(String heading, List<String> options, Set<String> selected) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [Text(heading, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 8),
-      Wrap(spacing: 8, runSpacing: 4, children: options.map((item) => FilterChip(label: Text(item), selected: selected.contains(item), onSelected: (value) => setState(() { if (value) { selected.add(item); } else { selected.remove(item); } }))).toList()),
-    ],
-  );
+  Widget makeChoices(List<String> choices, List<String> selected) {
+    // Create a widget to display a list of selectable choices (symptoms or moods)
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final choice in choices) // Loop through each choice and create a FilterChip for it
+          FilterChip(
+            label: Text(choice),
+            selected: selected.contains(
+              choice,
+            ), // Check if the choice is selected
+            selectedColor: const Color(0xFFFFB6C1),
+            onSelected: (value) {
+              setState(() {
+                if (value) {
+                  selected.add(choice);
+                } else {
+                  selected.remove(choice);
+                }
+              });
+            },
+          ),
+      ],
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const AppBarTitle(title: 'Daily Log')),
-    body: ListView(padding: const EdgeInsets.all(20), children: [
-      OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.calendar_today), label: Text(MaterialLocalizations.of(context).formatFullDate(_date))),
-      const SizedBox(height: 24),
-      _options('How are you feeling physically?', _symptomOptions, _symptoms),
-      const SizedBox(height: 24),
-      _options('How is your mood?', _moodOptions, _moods),
-      if (_warning != null) ...[const SizedBox(height: 16), WarningMessageWidget(message: _warning!)],
-      const SizedBox(height: 24),
-      CustomButton(label: 'Save log', icon: Icons.save_outlined, onPressed: _save),
-      TextButton(onPressed: () { setState(() { _symptoms.clear(); _moods.clear(); _warning = null; }); }, child: const Text('Clear selections')),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Daily Log'),
+        backgroundColor: const Color(0xFFFFB6C1),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ElevatedButton(
+            // Button to choose a date for the daily log
+            onPressed: chooseDate,
+            child: Text(
+              '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Symptoms',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const Text('Select all that apply'),
+          makeChoices(
+            symptomChoices,
+            symptoms,
+          ), // Display the list of selectable symptoms using makeChoices
+          const SizedBox(height: 20),
+          const Text(
+            'Mood',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const Text('Select all that apply'),
+          makeChoices(
+            moodChoices,
+            moods,
+          ), // Display the list of selectable moods using makeChoices
+          const SizedBox(height: 20),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFD6336C),
+              foregroundColor: Colors.white,
+            ), //stylefrom method to set the background and foreground colors of the button
+            onPressed: saveLog, // Call the saveLog method to save the daily log for the selected date
+            child: const Text('Save log'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                symptoms = [];
+                moods = [];
+                message = null;
+              });
+            },
+            child: const Text('Clear'),
+          ),
+          if (message != null) Text(message!),
+        ],
+      ),
+    );
+  }
 }

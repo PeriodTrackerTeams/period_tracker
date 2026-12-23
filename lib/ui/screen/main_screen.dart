@@ -1,31 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:period_tracker/ui/screen/period_calender_screen.dart';
 
-import '../../service/period_tracker_service.dart';
 import '../../service/dailyLog_service.dart';
-import 'period_calender_screen.dart';
+import '../../service/period_tracker_service.dart';
 import 'cycle_calender_screen.dart';
-import 'daily_log_screen.dart';
 import 'cycle_history_screen.dart';
+import 'daily_log_screen.dart';
+
 
 class MainScreen extends StatefulWidget {
-  MainScreen({
-    super.key,
-    PeriodService? periodService,
-    DailyLogService? dailyLogService,
-  }) : periodService = periodService ?? PeriodService(),
-       dailyLogService = dailyLogService ?? DailyLogService();
-  final PeriodService periodService;
-  final DailyLogService dailyLogService;
+  MainScreen({super.key});
+
+  final PeriodService periodService = PeriodService(); //create instance of period tracker service to manage period data
+  late final DailyLogService dailyLogService = DailyLogService(
+    //create instance of daily log service to manage daily logs
+    periodService: periodService, //Pass periodService instance
+  );
+
   @override
   State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int _index = 0;
+  int selectedIndex = 0; //selectIndex to keep track of the currently selected tab in the bottom navigation bar
+
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      PeriodCalendarScreen(periodService: widget.periodService),
+    final screens = [
+      //widgets in each screen
+      PeriodCalendarScreen(
+        periodService: widget.periodService,
+        dailyLogService: widget.dailyLogService,
+      ),
       CycleCalendarScreen(periodService: widget.periodService),
       DailyLogScreen(dailyLogService: widget.dailyLogService),
       CycleHistoryScreen(
@@ -33,32 +39,29 @@ class _MainScreenState extends State<MainScreen> {
         dailyLogService: widget.dailyLogService,
       ),
     ];
+
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'Period',
+      body: IndexedStack(index: selectedIndex, children: screens), //IndexedStack widget to display the currently selected screen based on the selectedIndex value
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedIndex,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFFD6336C),
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month),
+            label: 'Periods',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
-            label: 'Cycle',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.edit_note_outlined),
-            selectedIcon: Icon(Icons.edit_note),
+          BottomNavigationBarItem(icon: Icon(Icons.spa), label: 'Cycle'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.edit_note),
             label: 'Daily Log',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: 'History',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
         ],
       ),
     );
