@@ -1,7 +1,7 @@
 import '../model/setting.dart';
 
 class SecurityService {
-  Setting _setting = Setting(lockEnable: false);
+  Setting _setting = const Setting();
 
   Setting get setting => _setting;
   bool get isLocked => _setting.lockEnable;
@@ -32,6 +32,6 @@ class SecurityService {
           answer.trim().toLowerCase();
 
   void disableLock() {
-    _setting = Setting(lockEnable: false);
+    _setting = const Setting();
   }
 }

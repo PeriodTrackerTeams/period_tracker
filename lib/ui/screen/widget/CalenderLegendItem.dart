@@ -17,11 +17,7 @@ class CalenderLegendItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: markerSize,
-          height: markerSize,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
+        CircleAvatar(radius: markerSize / 2, backgroundColor: color),
         const SizedBox(width: 6),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],

@@ -31,12 +31,12 @@ class WarningMessageWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (title case final title?)
+                if (title != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      title!,
+                      style: TextStyle(
                         color: colorScheme.onTertiaryContainer,
                         fontWeight: FontWeight.bold,
                       ),
@@ -44,8 +44,7 @@ class WarningMessageWidget extends StatelessWidget {
                   ),
                 Text(
                   message,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: colorScheme.onTertiaryContainer),
+                  style: TextStyle(color: colorScheme.onTertiaryContainer),
                 ),
               ],
             ),

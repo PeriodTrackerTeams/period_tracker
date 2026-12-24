@@ -13,8 +13,8 @@ class DailyLog {
     List<String> symptoms = const [],
     List<String> moodId = const [],
     List<String> symtomId = const [],
-  }) : moods = moods.isNotEmpty ? moods : moodId,
-       symptoms = symptoms.isNotEmpty ? symptoms : symtomId;
+  }) : moods = moods.isEmpty ? moodId : moods,
+       symptoms = symptoms.isEmpty ? symtomId : symptoms;
 
   List<String> get moodId => moods;
   List<String> get symtomId => symptoms;

@@ -4,7 +4,7 @@ class Setting {
   final String? securityQuestion;
   final String? securityAnswer;
 
-  Setting({
+  const Setting({
     this.lockEnable = false,
     this.pin,
     this.securityQuestion,

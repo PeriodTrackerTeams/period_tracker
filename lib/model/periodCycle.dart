@@ -13,9 +13,7 @@ class PeriodCycle {
     this.endDate,
   });
 
-  bool isComplete() {
-    return length != null;
-  }
+  bool isComplete() => length != null;
 }
 
 typedef Periodcycle = PeriodCycle;

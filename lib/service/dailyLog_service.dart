@@ -22,32 +22,34 @@ class DailyLogService {
       return 'Dates cannot be in the future';
     }
 
-    final cycleId = _findCycleId(cleanDate);
-    final existingIndex = _logs.indexWhere(
-      (log) => _sameDay(log.date, cleanDate),
-    );
-
-    final newLog = DailyLog(
+    final log = DailyLog(
       date: cleanDate,
       symptoms: List<String>.from(symptoms),
       moods: List<String>.from(moods),
-      cycleId: cycleId,
+      cycleId: _findCycleId(cleanDate),
       id: '',
     );
 
-    if (existingIndex == -1) {
-      _logs.add(newLog);
-    } else {
-      _logs[existingIndex] = newLog;
+    for (int i = 0; i < _logs.length; i++) {
+      if (_sameDay(_logs[i].date, cleanDate)) {
+        _logs[i] = log;
+        return null;
+      }
     }
+
+    _logs.add(log);
     return null;
   }
 
   DailyLog? getLog(Object date) {
     _refreshCycleLinks();
     for (final log in _logs) {
-      if (date is DateTime && _sameDay(log.date, date)) return log;
-      if (date is String && log.id == date) return log;
+      if (date is DateTime && _sameDay(log.date, date)) {
+        return log;
+      }
+      if (date is String && log.id == date) {
+        return log;
+      }
     }
     return null;
   }
@@ -59,7 +61,7 @@ class DailyLogService {
     return result;
   }
 
-  List<DailyLog> getLogsForCycle(String cycleId) { 
+  List<DailyLog> getLogsForCycle(String cycleId) {
     return getAllLogs().where((log) => log.cycleId == cycleId).toList();
   }
 
@@ -72,19 +74,24 @@ class DailyLogService {
   }
 
   void add(DailyLog log) {
-    final index = _logs.indexWhere((item) => item.id == log.id);
-    if (index == -1) {
-      _logs.add(log);
-    } else {
-      _logs[index] = log;
+    for (int i = 0; i < _logs.length; i++) {
+      if (_logs[i].id == log.id) {
+        _logs[i] = log;
+        return;
+      }
     }
+
+    _logs.add(log);
   }
 
   bool update(DailyLog log) {
-    final index = _logs.indexWhere((item) => item.id == log.id);
-    if (index == -1) return false;
-    _logs[index] = log;
-    return true;
+    for (int i = 0; i < _logs.length; i++) {
+      if (_logs[i].id == log.id) {
+        _logs[i] = log;
+        return true;
+      }
+    }
+    return false;
   }
 
   bool delete(String id) {
@@ -103,22 +110,27 @@ class DailyLogService {
     if (_periodService == null) return null;
 
     final cycles = _periodService.getCycles();
-    for (var i = cycles.length - 1; i >= 0; i--) {
-      final cycle = cycles[i];
-      if (cycle.startDate == null) continue;
-      final isAfterStart = !date.isBefore(_dateOnly(cycle.startDate!));
-      final endDate = cycle.endDate;
-      final isBeforeEnd = endDate == null || !date.isAfter(_dateOnly(endDate));
-      final isNotFuture = !date.isAfter(_dateOnly(_now()));
+    for (final cycle in cycles.reversed) {
+      final startDate = cycle.startDate;
+      if (startDate == null) continue;
 
-      if (isAfterStart && isBeforeEnd && isNotFuture) return cycle.id;
+      final afterStart = !date.isBefore(_dateOnly(startDate));
+      final beforeEnd =
+          cycle.endDate == null || !date.isAfter(_dateOnly(cycle.endDate!));
+      final notInFuture = !date.isAfter(_dateOnly(_now()));
+
+      if (afterStart && beforeEnd && notInFuture) return cycle.id;
     }
     return null;
   }
 
-  bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
+  bool _sameDay(DateTime first, DateTime second) {
+    return first.year == second.year &&
+        first.month == second.month &&
+        first.day == second.day;
+  }
 
-  DateTime _dateOnly(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  DateTime _dateOnly(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
 }

@@ -18,7 +18,7 @@ class CalenderGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final firstOfMonth = DateTime(month.year, month.month);
     final leadingDays = mondayFirst
-        ? firstOfMonth. weekday - DateTime.monday
+        ? firstOfMonth.weekday - DateTime.monday
         : firstOfMonth.weekday % DateTime.daysPerWeek;
     final daysInMonth = DateUtils.getDaysInMonth(month.year, month.month);
     final cellCount =
@@ -43,7 +43,7 @@ class CalenderGrid extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       weekday,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),

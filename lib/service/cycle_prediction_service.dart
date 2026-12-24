@@ -13,14 +13,13 @@ class CyclePredictionService {
 
   DateTime? predictNextPeriod() {
     if (!_statistics.hasEnoughData()) return null;
+    if (_cycles.isEmpty) return null;
 
-    final latest = _cycles.isEmpty ? null : _cycles.last;
     final average = _statistics.calculateAverageCycleLength();
+    final latestStart = _cycles.last.startDate;
 
-    if (latest == null || latest.startDate == null || average == null) {
-      return null;
-    }
-    return _dateOnly(latest.startDate!).add(Duration(days: average.round()));
+    if (latestStart == null || average == null) return null;
+    return _dateOnly(latestStart).add(Duration(days: average.round()));
   }
 
   List<DateTime>? predictPeriodRange() {
@@ -42,17 +41,23 @@ class CyclePredictionService {
   }
 
   bool hasIrregularCycles() {
-    final lengths = _cycles
-        .where((cycle) => cycle.length != null)
-        .map((cycle) => cycle.length!)
-        .toList();
+    int? shortest;
+    int? longest;
+    int count = 0;
 
-    if (lengths.length < 2) return false;
+    for (final cycle in _cycles) {
+      final length = cycle.length;
+      if (length == null) continue;
 
-    lengths.sort();
-    return lengths.last - lengths.first > 7;
+      count++;
+      if (shortest == null || length < shortest) shortest = length;
+      if (longest == null || length > longest) longest = length;
+    }
+
+    return count >= 2 && longest! - shortest! > 7;
   }
 
-  DateTime _dateOnly(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  DateTime _dateOnly(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
 }

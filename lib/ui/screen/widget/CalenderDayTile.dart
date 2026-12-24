@@ -25,34 +25,29 @@ class CalenderDayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final backgroundColor = switch ((
-      isSelected,
-      isPeriod,
-      isPredictedPeriod,
-      isFertile,
-    )) {
-      (true, _, _, _) => colorScheme.primary,
-      (_, true, _, _) => colorScheme.secondaryContainer,
-      (_, _, true, _) => colorScheme.primaryContainer,
-      (_, _, _, true) => colorScheme.tertiaryContainer,
-      _ => Colors.transparent,
-    };
-    final foregroundColor = switch ((
-      isSelected,
-      isPeriod,
-      isPredictedPeriod,
-      isFertile,
-    )) {
-      (true, _, _, _) => colorScheme.onPrimary,
-      (_, true, _, _) => colorScheme.onSecondaryContainer,
-      (_, _, true, _) => colorScheme.onPrimaryContainer,
-      (_, _, _, true) => colorScheme.onTertiaryContainer,
-      _ => colorScheme.onSurface,
-    };
-    final dateLabel = MaterialLocalizations.of(context).formatFullDate(date);
+    Color backgroundColor = Colors.transparent;
+    Color textColor = colorScheme.onSurface;
+
+    if (isSelected) {
+      backgroundColor = colorScheme.primary;
+      textColor = colorScheme.onPrimary;
+    } else if (isPeriod) {
+      backgroundColor = colorScheme.secondaryContainer;
+      textColor = colorScheme.onSecondaryContainer;
+    } else if (isPredictedPeriod) {
+      backgroundColor = colorScheme.primaryContainer;
+      textColor = colorScheme.onPrimaryContainer;
+    } else if (isFertile) {
+      backgroundColor = colorScheme.tertiaryContainer;
+      textColor = colorScheme.onTertiaryContainer;
+    }
+
+    if (!isInCurrentMonth) {
+      textColor = colorScheme.onSurfaceVariant.withValues(alpha: 0.5);
+    }
 
     return Semantics(
-      label: dateLabel,
+      label: MaterialLocalizations.of(context).formatFullDate(date),
       button: onTap != null,
       selected: isSelected,
       excludeSemantics: true,
@@ -71,11 +66,9 @@ class CalenderDayTile extends StatelessWidget {
             onTap: onTap,
             child: Center(
               child: Text(
-                '${date.day}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isInCurrentMonth
-                      ? foregroundColor
-                      : colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                date.day.toString(),
+                style: TextStyle(
+                  color: textColor,
                   fontWeight: isSelected ? FontWeight.bold : null,
                 ),
               ),

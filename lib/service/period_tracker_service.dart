@@ -38,22 +38,26 @@ class PeriodService {
     DateTime endDate, {
     String? ignoreId,
   }) {
-    if (_dateOnly(endDate).isBefore(_dateOnly(startDate))) {
+    final cleanStart = _dateOnly(startDate);
+    final cleanEnd = _dateOnly(endDate);
+
+    if (cleanEnd.isBefore(cleanStart)) {
       return 'End date cannot be before start date';
     }
 
     final today = _dateOnly(_now());
-    if (_dateOnly(startDate).isAfter(today) ||
-        _dateOnly(endDate).isAfter(today)) {
+    if (cleanStart.isAfter(today) || cleanEnd.isAfter(today)) {
       return 'Dates cannot be in the future';
     }
 
     for (final period in _periods) {
       if (period.id == ignoreId) continue;
-      final overlaps =
-          !_dateOnly(endDate).isBefore(period.startDate) &&
-          !_dateOnly(startDate).isAfter(period.endDate);
-      if (overlaps) return 'This period overlaps an existing entry';
+      final startsBeforeExistingEnds = !cleanStart.isAfter(period.endDate);
+      final endsAfterExistingStarts = !cleanEnd.isBefore(period.startDate);
+
+      if (startsBeforeExistingEnds && endsAfterExistingStarts) {
+        return 'This period overlaps an existing entry';
+      }
     }
 
     return null;
@@ -72,16 +76,22 @@ class PeriodService {
   }
 
   void add(PeriodEntry period) {
-    if (_periods.indexWhere((item) => item.id == period.id) == -1) {
-      _periods.add(period);
+    for (int i = 0; i < _periods.length; i++) {
+      if (_periods[i].id == period.id) {
+        return;
+      }
     }
+    _periods.add(period);
   }
 
   bool update(PeriodEntry period) {
-    final index = _periods.indexWhere((item) => item.id == period.id);
-    if (index == -1) return false;
-    _periods[index] = period;
-    return true;
+    for (int i = 0; i < _periods.length; i++) {
+      if (_periods[i].id == period.id) {
+        _periods[i] = period;
+        return true;
+      }
+    }
+    return false;
   }
 
   bool delete(String id) {
@@ -105,7 +115,9 @@ class PeriodService {
 
   PeriodEntry? getPeriodById(String id) {
     for (final period in _periods) {
-      if (period.id == id) return period;
+      if (period.id == id) {
+        return period;
+      }
     }
     return null;
   }
@@ -143,8 +155,9 @@ class PeriodService {
     return cycles;
   }
 
-  DateTime _dateOnly(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  DateTime _dateOnly(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
 }
 
 typedef PeriodTrackerService = PeriodService;

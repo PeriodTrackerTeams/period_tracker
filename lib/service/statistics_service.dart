@@ -13,19 +13,24 @@ class StatisticsService {
   final List<PeriodEntry> _periods;
 
   bool hasEnoughData() {
-    return _cycles.where((cycle) => cycle.isComplete()).length >= 2;
+    int completeCycles = 0;
+    for (final cycle in _cycles) {
+      if (cycle.isComplete()) completeCycles++;
+    }
+    return completeCycles >= 2;
   }
 
   double? calculateAverageCycleLength() {
     if (!hasEnoughData()) return null;
 
-    final lengths = _cycles
-        .where((cycle) => cycle.length != null)
-        .map((cycle) => cycle.length!)
-        .toList();
-
-    final total = lengths.fold<int>(0, (sum, length) => sum + length);
-    return total / lengths.length;
+    int total = 0;
+    int count = 0;
+    for (final cycle in _cycles) {
+      if (cycle.length == null) continue;
+      total += cycle.length!;
+      count++;
+    }
+    return total / count;
   }
 
   double? calculateAveragePeriodDuration() {
@@ -40,22 +45,36 @@ class StatisticsService {
 
   double averagePeriodLength(List<PeriodEntry> periods) {
     if (periods.isEmpty) return 0;
-    return periods.fold<int>(0, (sum, period) => sum + period.durationInDays) /
-        periods.length;
+
+    int total = 0;
+    for (final period in periods) {
+      total += period.durationInDays;
+    }
+    return total / periods.length;
   }
 
   int longestPeriod(List<PeriodEntry> periods) {
     if (periods.isEmpty) return 0;
-    return periods
-        .map((period) => period.durationInDays)
-        .reduce((a, b) => a > b ? a : b);
+
+    int longest = periods.first.durationInDays;
+    for (final period in periods.skip(1)) {
+      if (period.durationInDays > longest) {
+        longest = period.durationInDays;
+      }
+    }
+    return longest;
   }
 
   int shortestPeriod(List<PeriodEntry> periods) {
     if (periods.isEmpty) return 0;
-    return periods
-        .map((period) => period.durationInDays)
-        .reduce((a, b) => a < b ? a : b);
+
+    int shortest = periods.first.durationInDays;
+    for (final period in periods.skip(1)) {
+      if (period.durationInDays < shortest) {
+        shortest = period.durationInDays;
+      }
+    }
+    return shortest;
   }
 
   Map<String, int> symptomFrequency(List<DailyLog> logs) {
