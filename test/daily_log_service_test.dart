@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:period_tracker/model/dailyLog.dart';
 import 'package:period_tracker/service/dailyLog_service.dart';
 
 void main() {
